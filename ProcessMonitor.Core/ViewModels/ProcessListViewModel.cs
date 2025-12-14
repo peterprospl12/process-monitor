@@ -2,6 +2,7 @@
 using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ProcessMonitor.Core.Configuration;
 using ProcessMonitor.Core.Enums;
 using ProcessMonitor.Core.Interfaces;
 using ProcessMonitor.Core.Models;
@@ -9,30 +10,28 @@ using ProcessMonitor.Core.Models;
 namespace ProcessMonitor.Core.ViewModels;
 
 public partial class ProcessListViewModel
-    : ObservableObject
+    : ObservableObject, IDisposable
 {
-    private const int DefaultRefreshIntervalSeconds = 5;
-    private const int DefaultTrackingIntervalSeconds = 1;
-
     private readonly IDialogService _dialogService;
     private readonly IDispatcherService _dispatcherService;
     private readonly IProcessProvider _processProvider;
+    private readonly MonitoringSettings _settings;
+    private bool _disposed;
 
-    private readonly TimeSpan _refreshInterval = TimeSpan.FromSeconds(DefaultRefreshIntervalSeconds);
     private readonly ITimerService _timerService;
     private readonly ITrackingService _trackingService;
 
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(AutoRefreshButtonText))]
     private bool _isAutoRefreshActive = true;
 
-    [ObservableProperty] private ObservableCollection<ProcessItem> _processes = [];
+    [ObservableProperty] private ObservableCollection<ProcessItemViewModel> _processes = [];
     [ObservableProperty] private string _searchText = string.Empty;
 
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(ChangePriorityCommand))]
     private ProcessPriority? _selectedPriority;
 
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(ChangePriorityCommand))]
-    private ProcessItem? _selectedProcess;
+    private ProcessItemViewModel? _selectedProcess;
 
 
     public ProcessListViewModel(
@@ -40,13 +39,15 @@ public partial class ProcessListViewModel
         IProcessProvider processProvider,
         ITimerService timerService,
         ITrackingService trackingService,
-        IDispatcherService dispatcherService)
+        IDispatcherService dispatcherService,
+        MonitoringSettings settings)
     {
         _dialogService = dialogService;
         _processProvider = processProvider;
         _timerService = timerService;
         _trackingService = trackingService;
         _dispatcherService = dispatcherService;
+        _settings = settings;
 
         _trackingService.TrackedSessions.CollectionChanged += OnTrackedSessionsChanged;
 
@@ -67,7 +68,7 @@ public partial class ProcessListViewModel
         ProcessPriority.RealTime
     ];
 
-    partial void OnSelectedProcessChanged(ProcessItem? value)
+    partial void OnSelectedProcessChanged(ProcessItemViewModel? value)
     {
         SelectedPriority = value?.PriorityClass;
     }
@@ -139,7 +140,7 @@ public partial class ProcessListViewModel
         else
         {
             _trackingService.StartTracking(SelectedProcess.Id, SelectedProcess.Name,
-                TimeSpan.FromSeconds(DefaultTrackingIntervalSeconds));
+                TimeSpan.FromSeconds(_settings.TrackingIntervalSeconds));
 
             SelectedProcess.IsTracked = true;
         }
@@ -158,7 +159,7 @@ public partial class ProcessListViewModel
 
     private void StartTimer()
     {
-        _timerService.Start(_refreshInterval, () => RefreshListCommand.Execute(null));
+        _timerService.Start(TimeSpan.FromSeconds(_settings.RefreshIntervalSeconds), () => RefreshListCommand.Execute(null));
     }
 
     [RelayCommand]
@@ -173,13 +174,15 @@ public partial class ProcessListViewModel
 
             foreach (var process in currentProcesses)
             {
-                if (!string.IsNullOrWhiteSpace(SearchText) &&
-                    !process.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase))
+                if (!MatchesSearchFilter(process))
                     continue;
 
-                process.IsTracked = _trackingService.IsTracking(process.Id);
+                var vm = new ProcessItemViewModel(process)
+                {
+                    IsTracked = _trackingService.IsTracking(process.Id)
+                };
 
-                Processes.Add(process);
+                Processes.Add(vm);
             }
 
             if (selectedId.HasValue) SelectedProcess = Processes.FirstOrDefault(p => p.Id == selectedId.Value);
@@ -188,6 +191,12 @@ public partial class ProcessListViewModel
         {
             _dialogService.ShowError($"Failed to refresh processes: {ex.Message}", "Error");
         }
+    }
+
+    private bool MatchesSearchFilter(ProcessItem process)
+    {
+        return string.IsNullOrWhiteSpace(SearchText) ||
+               process.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase);
     }
 
     [RelayCommand]
@@ -210,5 +219,16 @@ public partial class ProcessListViewModel
         {
             _dialogService.ShowError("Could not terminate process. Access denied?", "Error");
         }
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+
+        _trackingService.TrackedSessions.CollectionChanged -= OnTrackedSessionsChanged;
+        _timerService.Dispose();
+        _disposed = true;
+
+        GC.SuppressFinalize(this);
     }
 }

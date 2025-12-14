@@ -1,17 +1,12 @@
-﻿using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ProcessMonitor.Core.Interfaces;
-using ProcessMonitor.Core.Models;
 
 namespace ProcessMonitor.Core.ViewModels;
 
 public partial class MainViewModel : ObservableObject
 {
     private readonly IDialogService _dialogService;
-
-    [ObservableProperty] private ObservableCollection<ProcessItem> _processes = [];
-    [ObservableProperty] private ProcessItem? _selectedProcess;
 
     public MainViewModel(
         IDialogService dialogService,

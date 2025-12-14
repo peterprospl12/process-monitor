@@ -9,6 +9,8 @@ public class MemoryTrackingService(IProcessProvider processProvider) : ITracking
 {
     private readonly ConcurrentDictionary<int, CancellationTokenSource> _activeTrackers = new();
     private readonly object _sessionsLock = new();
+    private bool _disposed;
+
     public ObservableCollection<TrackedProcessSession> TrackedSessions { get; } = [];
 
     public void StartTracking(int processId, string processName, TimeSpan interval)
@@ -99,7 +101,16 @@ public class MemoryTrackingService(IProcessProvider processProvider) : ITracking
         }
         catch (OperationCanceledException)
         {
-            // ignored
+            // Expected when tracking is stopped
         }
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+
+        StopAllTracking();
+        _disposed = true;
+        GC.SuppressFinalize(this);
     }
 }

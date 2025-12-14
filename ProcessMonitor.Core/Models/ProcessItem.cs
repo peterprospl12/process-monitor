@@ -1,14 +1,11 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using ProcessMonitor.Core.Enums;
+﻿using ProcessMonitor.Core.Enums;
 
 namespace ProcessMonitor.Core.Models;
 
-public partial class ProcessItem : ObservableObject
+public class ProcessItem
 {
-    [ObservableProperty] private bool _isTracked;
-    [ObservableProperty] private ProcessPriority _priorityClass;
-
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public long MemoryUsageBytes { get; set; }
+    public ProcessPriority PriorityClass { get; set; }
 }

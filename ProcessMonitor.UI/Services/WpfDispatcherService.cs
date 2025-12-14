@@ -12,4 +12,12 @@ public class WpfDispatcherService : IDispatcherService
         else
             action();
     }
+
+    public async Task InvokeAsync(Func<Task> asyncAction)
+    {
+        if (Application.Current?.Dispatcher != null)
+            await Application.Current.Dispatcher.InvokeAsync(asyncAction).Task.Unwrap();
+        else
+            await asyncAction();
+    }
 }

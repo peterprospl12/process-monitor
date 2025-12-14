@@ -11,7 +11,7 @@ public partial class ProcessDetailsViewModel(IProcessProvider processProvider) :
     [ObservableProperty] private bool _isLoading;
 
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasSelectedProcess))]
-    private ProcessItem? _selectedProcessItem;
+    private ProcessItemViewModel? _selectedProcessItem;
 
 
     public bool HasSelectedProcess => SelectedProcessItem != null;

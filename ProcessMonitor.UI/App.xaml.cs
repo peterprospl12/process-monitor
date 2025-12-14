@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
+using ProcessMonitor.Core.Configuration;
 using ProcessMonitor.Core.Interfaces;
 using ProcessMonitor.Core.ViewModels;
 using ProcessMonitor.Infrastructure.Services;
@@ -23,19 +24,25 @@ public partial class App : Application
     {
         var services = new ServiceCollection();
 
+        // Configuration
+        services.AddSingleton<MonitoringSettings>();
+
+        // Infrastructure services
         services.AddTransient<IProcessProvider, WindowsProcessProvider>();
         services.AddSingleton<ITrackingService, MemoryTrackingService>();
 
+        // UI services
         services.AddSingleton<IDialogService, WpfDialogService>();
         services.AddTransient<ITimerService, WpfTimerService>();
         services.AddSingleton<IDispatcherService, WpfDispatcherService>();
 
+        // ViewModels
         services.AddTransient<ProcessListViewModel>();
         services.AddTransient<ProcessDetailsViewModel>();
         services.AddTransient<TrackingListViewModel>();
-
         services.AddTransient<MainViewModel>();
 
+        // Windows
         services.AddTransient<MainWindow>();
         services.AddTransient<TrackingWindow>();
 

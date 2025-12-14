@@ -3,7 +3,7 @@ using ProcessMonitor.Core.Models;
 
 namespace ProcessMonitor.Core.Interfaces;
 
-public interface ITrackingService
+public interface ITrackingService : IDisposable
 {
     ObservableCollection<TrackedProcessSession> TrackedSessions { get; }
 

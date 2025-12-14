@@ -53,53 +53,70 @@ public class WindowsProcessProvider : IProcessProvider
         }, ct);
     }
 
-    public Task<ProcessDetail> GetProcessDetailAsync(int processId, CancellationToken ct = default)
+    public Task<ProcessDetail?> GetProcessDetailAsync(int processId, CancellationToken ct = default)
     {
-        return Task.Run(() =>
+        return Task.Run<ProcessDetail?>(() =>
         {
-            using var process = Process.GetProcessById(processId);
-
-            var details = new ProcessDetail
-            {
-                ProcessId = process.Id,
-                Name = process.ProcessName,
-                ThreadCount = process.Threads.Count
-            };
-
             try
             {
-                details.FileName = process.MainModule?.FileName ?? "Access Denied";
+                using var process = Process.GetProcessById(processId);
 
-                foreach (ProcessModule module in process.Modules)
+                var details = new ProcessDetail
                 {
-                    if (ct.IsCancellationRequested) break;
-                    details.Modules.Add(module.ModuleName);
-                }
-            }
-            catch
-            {
-                // ignored
-            }
+                    ProcessId = process.Id,
+                    Name = process.ProcessName,
+                    ThreadCount = process.Threads.Count
+                };
 
-            try
-            {
-                foreach (ProcessThread thread in process.Threads)
+                try
                 {
-                    if (ct.IsCancellationRequested) break;
-                    details.Threads.Add(new ProcessThreadItem
+                    details.FileName = process.MainModule?.FileName ?? "Access Denied";
+
+                    foreach (ProcessModule module in process.Modules)
                     {
-                        Id = thread.Id,
-                        State = thread.ThreadState.ToDomain(),
-                        CurrentPriority = thread.CurrentPriority
-                    });
+                        if (ct.IsCancellationRequested) break;
+                        details.Modules.Add(module.ModuleName);
+                    }
                 }
-            }
-            catch
-            {
-                // ignored
-            }
+                catch (UnauthorizedAccessException)
+                {
+                    details.FileName = "Access Denied";
+                }
+                catch (InvalidOperationException)
+                {
+                    // Process may have exited
+                }
 
-            return details;
+                try
+                {
+                    foreach (ProcessThread thread in process.Threads)
+                    {
+                        if (ct.IsCancellationRequested) break;
+                        details.Threads.Add(new ProcessThreadItem
+                        {
+                            Id = thread.Id,
+                            State = thread.ThreadState.ToDomain(),
+                            CurrentPriority = thread.CurrentPriority
+                        });
+                    }
+                }
+                catch (InvalidOperationException)
+                {
+                    // Process may have exited
+                }
+
+                return details;
+            }
+            catch (ArgumentException)
+            {
+                // Process with given ID not found
+                return null;
+            }
+            catch (InvalidOperationException)
+            {
+                // Process has exited
+                return null;
+            }
         }, ct);
     }
 
