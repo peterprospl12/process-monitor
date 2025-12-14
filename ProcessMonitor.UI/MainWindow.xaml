@@ -1,0 +1,38 @@
+﻿<Window x:Class="ProcessMonitor.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls1="clr-namespace:ProcessMonitor.UI.Controls"
+        Title="Process Monitor" Height="600" Width="900">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*" />
+            <ColumnDefinition Width="5" />
+            <ColumnDefinition Width="1*" />
+        </Grid.ColumnDefinitions>
+
+        <controls1:ProcessListControl Grid.Column="0"
+                                      DataContext="{Binding ListViewModel}" />
+
+        <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" />
+
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <controls1:ProcessDetailsControl Grid.Row="0"
+                                             DataContext="{Binding DetailsViewModel}" />
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10">
+                <Button Content="Track / Stop" Command="{Binding ListViewModel.ToggleTrackingCommand}"
+                        Margin="5" />
+                <Button Content="Kill Process" Command="{Binding ListViewModel.KillProcessCommand}"
+                        Background="#FFDDDD" Margin="5" />
+                <Button Content="Monitoring Window" Command="{Binding OpenTrackingWindowCommand}" FontWeight="Bold"
+                        Margin="5" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

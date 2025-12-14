@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProcessMonitor.Core", "ProcessMonitor.Core\ProcessMonitor.Core.csproj", "{68889AB1-A8FE-4218-8D8F-09942F2E24F9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProcessMonitor.Infrastructure", "ProcessMonitor.Infrastructure\ProcessMonitor.Infrastructure.csproj", "{EE871415-965C-4664-BA52-6F4969DBFED9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProcessMonitor.UI", "ProcessMonitor.UI\ProcessMonitor.UI.csproj", "{BB6EA6FE-1DC5-4F61-9906-1C392D87C3EE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{68889AB1-A8FE-4218-8D8F-09942F2E24F9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{68889AB1-A8FE-4218-8D8F-09942F2E24F9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{68889AB1-A8FE-4218-8D8F-09942F2E24F9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{68889AB1-A8FE-4218-8D8F-09942F2E24F9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EE871415-965C-4664-BA52-6F4969DBFED9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EE871415-965C-4664-BA52-6F4969DBFED9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EE871415-965C-4664-BA52-6F4969DBFED9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EE871415-965C-4664-BA52-6F4969DBFED9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BB6EA6FE-1DC5-4F61-9906-1C392D87C3EE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BB6EA6FE-1DC5-4F61-9906-1C392D87C3EE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BB6EA6FE-1DC5-4F61-9906-1C392D87C3EE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BB6EA6FE-1DC5-4F61-9906-1C392D87C3EE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

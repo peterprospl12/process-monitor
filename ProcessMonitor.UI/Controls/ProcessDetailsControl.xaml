@@ -1,0 +1,36 @@
+﻿<UserControl x:Class="ProcessMonitor.UI.Controls.ProcessDetailsControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d" d:DesignHeight="450" d:DesignWidth="300">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis" />
+    </UserControl.Resources>
+
+    <Grid Visibility="{Binding HasSelectedProcess, Converter={StaticResource BoolVis}}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /> <RowDefinition Height="Auto" /> <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Background="#EEE" Padding="10" Grid.Row="0">
+            <StackPanel>
+                <TextBlock Text="{Binding SelectedProcessItem.Name}" FontWeight="Bold" FontSize="16" />
+                <TextBlock Text="{Binding SelectedProcessItem.Id, StringFormat='PID: {0}'}" Foreground="Gray" />
+            </StackPanel>
+        </Border>
+
+        <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="2"
+                     Visibility="{Binding IsLoading, Converter={StaticResource BoolVis}}" />
+
+        <TabControl Grid.Row="2" Margin="5">
+            <TabItem Header="Threads">
+                <DataGrid ItemsSource="{Binding Details.Threads}" AutoGenerateColumns="True" IsReadOnly="True" />
+            </TabItem>
+            <TabItem Header="Modules">
+                <ListBox ItemsSource="{Binding Details.Modules}" />
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>
